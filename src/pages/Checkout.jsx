@@ -37,7 +37,7 @@ export default function Checkout() {
   const [placing,    setPlacing]   = useState(false)
   const [valCoupon,  setValCoupon] = useState(false)
 
-  // ✅ GST included in price — no separate tax calculation
+  // GST included in price - no separate tax calculation
   const shipping = subtotal >= 499 ? 0 : 49
   const total    = +(subtotal + shipping - discount).toFixed(2)
 
@@ -89,7 +89,7 @@ export default function Checkout() {
     setPlacing(true)
 
     try {
-      // Step 1 — Save address
+      // Step 1 - Save address
       const addrRes = await addressAPI.create({
         ...address,
         country: 'India',
@@ -99,32 +99,33 @@ export default function Checkout() {
       const addressId = unwrap(addrRes)?.id
       if (!addressId) throw new Error('Failed to save address')
 
-      // Step 2 — Create order
+      // Step 2 - Create order
       const orderRes = await ordersAPI.create({
         addressId,
         paymentMethod: payMethod,
         couponCode: couponOk ? coupon.trim() : undefined,
       })
       const order = unwrap(orderRes)
+      console.log('Order from backend:', order)
 
       // Store order in ref for use in Razorpay handler
       orderRef.current = order
 
-      // Step 3 — COD → go to confirmation directly
+      // Step 3 - COD goes to confirmation directly
       if (payMethod === 'CASH_ON_DELIVERY') {
         await clearCart()
         navigate(`/order-confirmation/${order.orderNumber}`)
         return
       }
 
-      // Step 4 — Razorpay → check if loaded
+      // Step 4 - Razorpay: check if loaded
       if (!window.Razorpay) {
         toast.error('Payment gateway not loaded. Please refresh the page.')
         setPlacing(false)
         return
       }
 
-      // Step 5 — Open Razorpay popup
+      // Step 5 - Open Razorpay popup
       const options = {
         key: RAZORPAY_KEY,
         amount: Math.round(total * 100),
@@ -137,7 +138,7 @@ export default function Checkout() {
           console.log('Razorpay response:', response)
           try {
             await ordersAPI.verifyPayment({
-              razorpayOrderId:   response.razorpay_order_id   || order.razorpayOrderId,
+              razorpayOrderId:   response.razorpay_order_id,
               razorpayPaymentId: response.razorpay_payment_id,
               razorpaySignature: response.razorpay_signature,
             })
@@ -201,7 +202,7 @@ export default function Checkout() {
       <div className="container py-10">
         <div className="grid lg:grid-cols-3 gap-8 items-start">
 
-          {/* ── Left: Address + Payment ── */}
+          {/* Left: Address + Payment */}
           <div className="lg:col-span-2 space-y-6">
 
             {/* Delivery address */}
@@ -264,7 +265,7 @@ export default function Checkout() {
             </div>
           </div>
 
-          {/* ── Right: Order summary ── */}
+          {/* Right: Order summary */}
           <div className="space-y-4">
 
             {/* Coupon */}
